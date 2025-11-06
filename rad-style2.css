@@ -1,0 +1,136 @@
+/* General settings */
+body {
+  font-family: 'Segoe UI', sans-serif;
+  color: #000000;
+  background-color: #ffffff;
+  line-height: 1.6;
+/* CTA TEST CHANGE */  
+  margin-left: 15%;
+  margin-right: 15%;
+/* CTA TEST CHANGE  
+  margin-left: 15%;
+  margin-right: 15%; 
+  */
+  padding-top: 120px;
+}
+
+/* Add the logo in the header */
+header {
+  width: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: white;
+  text-align: center;
+  padding: 20px 0;
+  border-bottom: 2px solid #c1c2c4;
+}
+
+header img {
+  width: 150px;
+  height: auto;
+}
+
+/* Title settings (All caps) */
+h1 {
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: bold;
+  font-size: 21pt;
+  color: #005287;
+  text-align: center;
+  text-transform: uppercase; /* Make title all caps */
+}
+
+/* Subtitle settings (All caps) */
+h2 {
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: normal;
+  font-size: 16pt;
+  color: #5a5c5d;
+  text-align: center;
+  text-transform: uppercase; /* Make subtitle all caps */
+}
+
+/* h3 Header style (All caps, color #005287) */
+h3 {
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 600; /* Semi-bold */
+  font-size: 16pt;
+  color: #005287; /* Updated color */
+  text-align: left;
+  text-transform: uppercase; /* Make h3 header all caps */
+  margin-bottom: 5px;
+}
+
+/* h4 Subheader style (capitalize only) */
+h4 {
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: normal;
+  font-size: 14pt;
+  color: #0278af;
+  text-align: left;
+  text-transform: capitalize; /* Capitalize only the first letter of each word */
+  margin-top: 0;
+}
+
+/* Body text settings */
+p {
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: normal;
+  font-size: 11pt;
+  color: #000000;
+}
+
+/* Pull Quotes settings */
+.pull-quote {
+  font-family: 'Joanne MT', serif;
+  font-weight: bold;
+  font-size: 16pt;
+  color: #000000;
+  margin: 20px 40px;
+  text-align: center;
+  background-color: #f0f0f0;
+  padding: 10px;
+  border-left: 5px solid #0278af;
+}
+
+.pull-quote-attribution {
+  font-family: 'Joanne MT', serif;
+  font-style: italic;
+  font-size: 14pt;
+  color: #000000;
+  text-align: right;
+  margin-top: -10px;
+}
+
+/* Table styling */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+th, td {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 11pt;
+  padding: 8px 12px;
+  border: 1px solid #c1c2c4;
+  text-align: left;
+}
+
+th {
+  background-color: #f0f0f0;
+  color: #005287;
+  font-weight: semibold;
+}
+
+/* Link styles */
+a {
+  color: #c42032;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  color: #0278af;
+}

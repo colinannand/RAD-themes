@@ -1,0 +1,264 @@
+---
+output:
+  html_document:
+    css: "rad-style2.css"
+    includes:
+      in_header: "header_theme_rad.html"
+    toc: true
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+#knitr::opts_chunk$set(echo = FALSE)
+knitr::opts_chunk$set(echo = TRUE, 
+                      #warning=FALSE, #message = FALSE,  ##!CTA: warnings and messages should TRUE until final knitting to HTML or PDF.
+                      fig.height=5, fig.width=10)
+
+#!CTA: updated for more standardized reports.
+# Set the DEFAULT THEME to theme_rad"
+#source("theme_rad.R")
+#theme_set(theme_rad())
+```
+
+# Report Title
+## Subtitle
+### Header
+#### Subheader
+
+<br>
+Here is text to show what a body of text will look like. RAD is awesome! It is the best! We are rad-iculously amazing at solving rad-ical problems with rad-ical solutions! <br>
+Here is what *italics* looks like. <br>
+Here is what **bold** looks like. <br>
+Here is a numbered list: <br>
+
+1. Item 1
+2. Item 2
+3. Item 3
+
+Here is a bulleted list: <br>
+
+* Item A
+* Item B
+* Item C
+
+Let's go RAD!
+
+```{r, message=FALSE, warning=FALSE}
+# Load necessary libraries
+library(dplyr)  # For data manipulation
+library(knitr)  # For creating tables in R Markdown
+library(ggplot2) # For creating plots in R Markdown
+
+
+## not required but useful for many of our documents. 
+library(kableExtra)
+#library(rmdformats)
+#library(plotly)
+```
+
+```{r}
+#install.packages("extrafont")
+library(extrafont)
+#font_import() 
+font_import(pattern = "Segoe")
+#if the above doesn't work - run font_import() without arguments. This will take longer, but should select and find all fonts needed. 
+#Should only need to be run ONCE, not per session.  
+```
+
+```{r}
+#Call rad_theme, the RAD branded theme
+# Source the rad ggplot theme file
+source("theme_rad_2.0.R")
+set_theme(theme_rad())
+```
+
+### Table Example
+```{r, message=FALSE, warning=FALSE}
+
+# Create the first table: First 10 rows of the iris dataset
+first_10_rows <- head(iris, 10)
+
+# Print the first table with a legend (caption)
+kable(first_10_rows, caption = "Table 1: The first 10 rows of the iris dataset")
+```
+
+<br>
+
+### Plot Examples
+
+#### **Example 1**: Primary Colors, Discrete Data
+
+```{r}
+#function to display or print the RAD color sets
+what_are_my_rad_colors() #default is plot
+
+#what_are_my_rad_colors(output = "print_them") #"print_them" to see the sets and hex codes if needed.
+```
+
+
+```{r, message=FALSE, warning=FALSE}
+
+# Example plot using primary discrete color palette
+ggplot(iris, aes(x = Sepal.Length, y = Sepal.Width, color = Species)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Sepal Width",
+    subtitle = "Grouped by Species",
+    x = "Sepal Length",
+    y = "Sepal Width"
+  ) +
+  theme_rad()+
+  rad_pick_disc_color()#default is "discrete"==primary_colors"
+  #scale_color_rad_discrete() #replaced by select function
+```
+
+<br>
+
+#### **Example 2**: Secondary Colors, Discrete Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using secondary discrete color palette
+ggplot(iris, aes(x = Sepal.Length, y = Sepal.Width, color = Species)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Sepal Width",
+    subtitle = "Grouped by Species (Secondary Colors)",
+    x = "Sepal Length",
+    y = "Sepal Width"
+  ) +
+  theme_rad() +
+  rad_pick_disc_color(color_set = "secondary_colors")
+  #scale_color_rad_secondary()
+```
+
+<br>
+
+#### **Example 3**: Primary and Secondary Colors, Discrete Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using combined primary and secondary discrete color palette
+ggplot(iris, aes(x = Sepal.Length, y = Sepal.Width, color = Species)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Sepal Width",
+    subtitle = "Grouped by Species (Combined Colors)",
+    x = "Sepal Length",
+    y = "Sepal Width"
+  ) +
+  theme_rad() +
+  rad_pick_disc_color(color_set = "combined_colors")
+  #scale_color_rad_combined()
+```
+
+<br>
+
+#### **Example 4**: Blue Shades and Tints, Continuous Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using continuous color palette (Blue)
+ggplot(iris, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad()+
+  rad_pick_cont_color("palette_orange")
+  
+  scale_color_rad_continuous_select() #replaces indv function, default is "palette_blue"
+  #scale_color_rad_continuous_blue()
+```
+
+<br>
+
+#### **Example 5**: Green Shades and Tints, Continuous Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using continuous color palette (Green)
+ggplot(iris, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad() +
+  scale_color_rad_continuous_green()
+```
+
+<br>
+
+#### **Example 6**: Red Shades and Tints, Continuous Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using continuous color palette (Red)
+ggplot(iris, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad() +
+  scale_color_rad_continuous_red()
+```
+
+<br>
+
+#### **Example 7**: Grey Shades and Tints, Continuous Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using continuous color palette (Grey)
+ggplot(iris, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad() +
+  scale_color_rad_continuous_grey()
+```
+
+<br>
+
+#### **Example 8**: Light Blue Shades and Tints, Continuous Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using continuous color palette (Light Blue)
+ggplot(iris, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad() +
+  scale_color_rad_continuous_blue2()
+```
+
+<br>
+## Font Size Changes
+
+#### **Example 9**: Resized Fonts
+```{r}
+
+# Example plot using continuous color palette (Light Blue)
+ggplot(iris, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad_resizefont() +
+  scale_color_rad_continuous_blue2()
+```
+

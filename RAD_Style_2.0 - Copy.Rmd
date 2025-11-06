@@ -1,0 +1,518 @@
+---
+output:
+  html_document:
+    css: "rad-style2.css"
+    includes:
+      in_header: "header_theme_rad.html"
+    toc: true
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+#knitr::opts_chunk$set(echo = FALSE)
+knitr::opts_chunk$set(echo = TRUE, 
+                      warning=FALSE#,message = FALSE,  ##!CTA: warnings and messages should TRUE until final knitting to HTML or PDF.
+                      #fig.height=5, fig.width=10
+                      )
+```
+
+# Report Title
+## Subtitle
+### Header
+#### Subheader
+
+<br>
+Here is text to show what a body of text will look like. RAD is awesome! It is the best! We are rad-iculously amazing at solving rad-ical problems with rad-ical solutions! <br>
+Here is what *italics* looks like. <br>
+Here is what **bold** looks like. <br>
+Here is a numbered list: <br>
+
+1. Item 1
+2. Item 2
+3. Item 3
+
+Here is a bulleted list: <br>
+
+* Item A
+* Item B
+* Item C
+
+Let's go RAD!
+
+```{r, message=FALSE, warning=TRUE}
+# Load necessary libraries
+library(dplyr)  # For data manipulation
+library(knitr)  # For creating tables in R Markdown
+library(ggplot2) # For creating plots in R Markdown
+library(patchwork) #for combining plots, see also gridExtra
+
+## not required but useful for many of our documents. 
+library(kableExtra)
+#library(rmdformats)
+#library(plotly)
+```
+
+```{r}
+#install.packages("extrafont")
+library(extrafont)
+#font_import() 
+font_import(pattern = "Segoe")
+#if the above doesn't work - run font_import() without arguments. This will take longer, but should select and find all fonts needed. 
+#Should only need to be run ONCE, not per session.  
+```
+
+```{r}
+#Call rad_theme, the RAD branded theme
+# Source the rad ggplot theme file
+source("theme_rad_2.0.R")
+#theme_set(theme_rad())  ##<<<< this will be run later
+```
+
+```{r}
+what_are_my_rad_colors() ##function to display or print the RAD color set names:: defaults to plot 
+  ##what_are_my_rad_colors(output = "print_them") #"print_them" to see the sets and hex codes if needed.
+```
+
+```{r}
+library(dplyr)
+#creates a hidden element for use in examples (this is also done in theme_rad_2.0.R) 
+.pa_sample <- data.frame(
+  year = sample(x=2021:2024, size = 200, replace =TRUE),
+  month = sample(x=1:12, size = 200, replace = TRUE),
+  recovery_days = unlist(lapply(X = c(1, 1.5, 1.3, 1.1), FUN = function(x) round(rnorm(n = 50, mean = x, sd = .2)*365, 0))),
+  dollars_million = unlist(lapply(X = c(.2, 1.5, .5, 1), FUN = function(x) round(rexp(50,x),2))),
+  CRC = c(rep("North",50), rep("South",50), rep("East",50), rep("West",50)),
+  Incident = sample(c("Severe Storm", "Fire", "Flood", "Other"),size = 200, prob = c(.3,.2,.3,.2), replace = TRUE)) %>% 
+  mutate(DecDate = as.Date(paste(year,month, sample(1:28, size=200, replace=TRUE), sep="-"), format = "%Y-%m-%d")) %>% 
+  select(DecDate, Incident, CRC, dollars_million, recovery_days)
+
+pa_sample <- .pa_sample #unhides the element for this doc
+```
+
+
+### Table Example
+```{r, message=FALSE, warning=FALSE}
+# Print the first table with a legend (caption)
+pa_sample[c(1:3,51:54,101:104,151:154),] %>% kable(caption = "Table 1: The first 10 rows of the pa_sample dataset")
+```
+
+<br>
+
+## Plot Examples
+```{r}
+#standard plot
+plt <- ggplot(pa_sample, aes(y = dollars_million, x = recovery_days, color = CRC)) +
+  geom_point(size = 3) +
+  labs(
+    title = "DR Recovery Cost and Times",
+    subtitle = "Grouped by CRC",
+    y = "Dollars ($)",
+    x = "Days in Recovery"
+  ) +
+  scale_y_log10(labels=scales::dollar_format(scale = 1e06))+
+  scale_x_continuous(labels=scales::label_timespan(unit="days"))
+  #theme_rad()+
+
+plt
+```
+
+### **Example 0**: Plotting with theme_rad()
+```{r warning=FALSE}
+plt+theme_rad()
+```
+
+### **Example 1**: Primary Colors, Discrete Data
+#### **1A**: Default Colors = Primary_Colors
+```{r}
+plt+theme_rad()+rad_pick_disc_color()
+```
+
+
+```{r}
+ggplot(pa_sample, aes(y = recovery_days, x=CRC, color = CRC)) +
+  geom_jitter(size=3)+
+  geom_boxplot()+
+  labs(
+    title = "DR Recovery Cost and Times",
+    subtitle = "Grouped by CRC",
+    y = "Dollars ($)",
+    x = "Days in Recovery")+
+  theme_rad()+
+  rad_pick_disc_color() #default is "discrete"==primary_colors"
+```
+
+```{r}
+box_jit_pl1 <- 
+  ggplot(pa_sample, aes(y = recovery_days, x=CRC)) +
+  geom_jitter(aes(color=CRC), size=3)+
+  geom_boxplot(aes(fill=CRC))+
+  labs(
+    title = "DR Recovery Cost and Times",
+    subtitle = "Grouped by CRC",
+    y = "Dollars ($)",
+    x = "Days in Recovery")
+
+box_jit_pl1 +
+  theme_rad()+
+  rad_pick_disc_color()+ #default is "discrete"==primary_colors"
+  rad_pick_disc_fill()
+
+```
+
+#### **1B**: Select a Color Set > "secondary_colors"
+```{r}
+box_jit_pl1+
+  theme_rad()+
+  rad_scale_color("palette_blue")+
+  rad_scale_fill("palette_blue")
+  
+rad_pick_disc_color("secondary_colors")
+  rad_pick_disc_fill("secondary_colors")
+  
+  rad_palettes("primary_colors")
+```
+
+#### **1C**: Continuous Color Sets -> New Function
+
+```{r}
+set.seed(1)
+df <- data.frame(
+  x = runif(100),
+  y = runif(100),
+  z1 = rnorm(100),
+  z2 = abs(rnorm(100))
+)
+
+df_na <- data.frame(
+  value = seq(1, 20),
+  x = runif(20),
+  y = runif(20),
+  z1 = c(rep(NA, 10), rnorm(10))
+)
+
+# Default colour scale colours from light blue to dark blue
+ggplot(df, aes(x, y)) +
+  geom_point(aes(colour = z2), size=3)
+
+# For diverging colour scales use gradient2
+ggplot(df, aes(x, y)) +
+  geom_point(aes(colour = z1), size=3) +
+  scale_colour_gradient2()
+
+ggplot(df, aes(x, y)) +
+  geom_point(aes(colour = z1),size=3)+
+  scale_colour_gradientn(colours = terrain.colors(10))
+
+```
+
+```{r}
+rad_palettes = function(name, type = c("discrete", "continuous"), all_palettes = .rad_all_color_sets, n=NULL){
+  
+  type = match.arg(type, several.ok = FALSE) #default to discrete
+  if(type=="continuous" && missing(name)){
+    name="primary_colors"
+    n=3
+  }
+  
+  name = match.arg(arg = name, choices = .rad_all_names, several.ok = FALSE)
+  palette = .rad_all_color_sets[[name]] #select palette
+  
+  #if (missing(n)) {  #default to all
+  if (is.null(n)){  #default to all
+    n = length(palette)
+  }
+  
+  
+  if(type=="continuous" && name %in% .rad_color_names){ #if discrete set chosen for cont...
+    n=2 ## ...use the first two colors for the scale
+  }
+
+  out = switch(type,
+               continuous = grDevices::colorRampPalette(palette)(n),
+               discrete = palette[1:n])
+  
+  structure(out, name = name, type=type, class = "palette")
+}
+
+type = c("discrete", "continuous")
+rm(name)
+match.arg(arg = type, choices = c("discrete", "continuous"), several.ok = FALSE)
+match.arg(arg=name, choices = .rad_all_names, several.ok = FALSE)
+
+rad_pick_color = function(name = .rad_all_names, type = c("discrete", "continuous"), n) {
+  if(missing(name)){
+    name=.rad_all_names[[1]]
+  }
+  name=match.arg(arg=name, choices = .rad_all_names, several.ok = FALSE)
+  type=match.arg(type, several.ok = FALSE)
+  if(missing(n)){n=NULL}
+  #
+  switch(type,
+         discrete = ggplot2::scale_color_manual(values = rad_palettes(name = name, type = type)),
+         continuous = ggplot2::scale_color_gradientn(colors= rad_palettes(name = name, type="continuous"), n=n))
+}
+
+rad_pick_color(name = "palette_blue", type="continuous")
+rad_pick_color()
+
+p + rad_pick_color()
+```
+
+
+```{r}
+# Use your own colour scale with gradientn
+p + rad_pick_color()
+  #scale_colour_gradientn(colours = terrain.colors(10))
+
+terrain.colors(10)
+```
+
+
+```{r}
+dot_reg_plt <-
+  ggplot(pa_sample, aes(y=dollars_million, x = recovery_days, color=dollars_million)) +
+  geom_point(size=3)+
+  scale_y_log10(label=scales::dollar_format(scale=1e06))+
+  labs(
+    title = "DR Recovery Cost and Times",
+    subtitle = "Colored by Cost",
+    y = "Dollars ($)",
+    x = "Days in Recovery")
+
+
+dot_reg_plt+
+  theme_rad()+
+  scale_colour_gradient(palette = palette(.rad_palettes$palette_blue))
+  #scale_colour_gradientn(palette = palette(.rad_palettes$palette_blue))
+
+  
+palette.colors(value = .rad_palettes$palette_blue, palette = "rad_pal_blue_test", recycle=TRUE)
+
+palette.pals()
+
+palette()
+
+palette(.rad_palettes$palette_purple)
+
+rad_pick_cont_color(color_set = "palette_green")
+
+
+scale_color_gradient()
+.rad_palettes$palette_green
+rev(.rad_palettes$palette_green)
+
+.rad_palette_names
+geom_boxplot(aes(fill=CRC))+
+  rad_pick_disc_color("combined_colors")
+```
+
+```{r}
+## color swatches for palette.colors()
+palette.swatch <- function(palette = palette.pals(), n = 8, nrow = 8,
+                           border = "black", cex = 1, ...)
+{
+     cols <- sapply(palette, palette.colors, n = n, recycle = TRUE)
+     ncol <- ncol(cols)
+     nswatch <- min(ncol, nrow)
+     op <- par(mar = rep(0.1, 4),
+               mfrow = c(1, min(5, ceiling(ncol/nrow))),
+     	       cex = cex, ...)
+     on.exit(par(op))
+     while (length(palette)) {
+ 	subset <- seq_len(min(nrow, ncol(cols)))
+ 	plot.new()
+ 	plot.window(c(0, n), c(0.25, nrow + 0.25))
+ 	y <- rev(subset)
+ 	text(0, y + 0.1, palette[subset], adj = c(0, 0))
+ 	y <- rep(y, each = n)
+ 	rect(rep(0:(n-1), n), y, rep(1:n, n), y - 0.5,
+ 	     col = cols[, subset], border = border)
+ 	palette <- palette[-subset]
+ 	cols    <- cols [, -subset, drop = FALSE]
+     }
+}
+
+palette.swatch()
+```
+
+```{r, message=FALSE, warning=FALSE}
+
+# Example plot using primary discrete color palette
+ggplot(pa_sample, aes(y = dollars_million, x = recovery_days, color = CRC)) +
+  geom_point(size = 3) +
+  labs(
+    title = "DR Recovery Cost and Times",
+    subtitle = "Grouped by CRC",
+    y = "Dollars ($)",
+    x = "Days in Recovery"
+  ) +
+  scale_y_log10(labels=scales::dollar_format(scale = 1e06))+
+  scale_x_continuous(labels=scales::label_timespan(unit="days"))+
+  theme_rad()+
+  rad_pick_disc_color()#default is "discrete"==primary_colors"
+  #scale_color_rad_discrete() #replaced by select function
+```
+
+
+<br>
+
+#### **Example 2**: Secondary Colors, Discrete Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using secondary discrete color palette
+ggplot(pa_sample, aes(x = Sepal.Length, y = Sepal.Width, color = Species)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Sepal Width",
+    subtitle = "Grouped by Species (Secondary Colors)",
+    x = "Sepal Length",
+    y = "Sepal Width"
+  ) +
+  theme_rad() +
+  rad_pick_disc_color(color_set = "secondary_colors")
+  #scale_color_rad_secondary()
+```
+
+<br>
+
+#### **Example 3**: Primary and Secondary Colors, Discrete Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using combined primary and secondary discrete color palette
+ggplot(pa_sample, aes(x = Sepal.Length, y = Sepal.Width, color = Species)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Sepal Width",
+    subtitle = "Grouped by Species (Combined Colors)",
+    x = "Sepal Length",
+    y = "Sepal Width"
+  ) +
+  theme_rad() +
+  rad_pick_disc_color(color_set = "combined_colors")
+  #scale_color_rad_combined()
+```
+
+<br>
+
+#### **Example 4**: Blue Shades and Tints, Continuous Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using continuous color palette (Blue)
+ggplot(pa_sample, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad()+
+  rad_pick_cont_color() #replaces indv function, default is "palette_blue"
+  ##>> replaced #scale_color_rad_continuous_blue()
+```
+
+<br>
+
+#### **Example 5**: Green Shades and Tints, Continuous Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using continuous color palette (Green)
+ggplot(pa_sample, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad() +
+  rad_pick_cont_color("palette_orange")
+```
+
+
+#### **Example 7**: Grey Shades and Tints, Continuous Data
+
+```{r, message=FALSE, warning=FALSE}
+# Example plot using continuous color palette (Grey)
+ggplot(pa_sample, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad() +
+   rad_pick_cont_color("palette_grey")
+```
+
+```{r}
+gm <- data.frame(
+  year = sample(x=2021:2024, size = 1000, replace =TRUE),
+  month = sample(x=1:12, size = 1000, replace = TRUE),
+  dollars = rexp(1000, .8)*123e05,
+  states.sel = sample(state.abb[c(6,18,44,36)], 1000, replace = TRUE)
+) %>% 
+  mutate(year_month = paste(year,month, sep=
+                              "-"))
+
+ggplot(gm, aes(x = year, y = dollars, fill = states.sel)) +
+  geom_boxplot() +
+  theme_rad()+
+  scale_y_log10(labels = scales::dollar)+
+  rad_pick_disc_fill("secondary_colors")
+```
+
+```{r}
+gm %>% 
+  ggplot(aes(y=year_month, x=states.sel, fill=dollars))+
+  geom_tile()+
+  #geom_histogram()+
+  theme_rad()+
+  scale_fill_continuous(labels = scales::dollar)+
+  rad_pick_cont_fill("palette_green")
+```
+
+## Fill Elements
+```{r}
+pa_sample %>% 
+  mutate(Sepal_Grouped = cut_number(Sepal.Length, 3)) %>% 
+  ggplot(aes(x = Sepal_Grouped, y = Petal.Length, fill=Species))+
+  geom_boxplot()+
+  # labs(
+  #   title = "Sepal Length vs Petal Length",
+  #   subtitle = "Color by Sepal Width",
+  #   x = "Sepal Length",
+  #   y = "Petal Length"
+  # ) +
+  theme_rad() +
+  scale_fill_discrete(type = .rad_colors$primary_colors)
+
+  rad_pick_disc_fill()
+
+  #scale_fill_discrete(palette = .rad_colors$primary_colors)
+  scale_fill_discrete(type = .rad_colors$primary_colors)
+
+.rad_colors$primary_colors 
+  
+```
+
+
+## Font Size Changes
+
+#### **Example 9**: Resized Fonts
+```{r}
+
+# Example plot using continuous color palette (Light Blue)
+ggplot(pa_sample, aes(x = Sepal.Length, y = Petal.Length, color = Sepal.Width)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Sepal Length vs Petal Length",
+    subtitle = "Color by Sepal Width",
+    x = "Sepal Length",
+    y = "Petal Length"
+  ) +
+  theme_rad_resizefont() +
+  scale_color_rad_continuous_blue2()
+```
+

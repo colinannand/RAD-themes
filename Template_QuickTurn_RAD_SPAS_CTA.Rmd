@@ -1,0 +1,78 @@
+---
+title: "Template_QuickTurn_RAD_SPAS_CTA"
+author: "Recovery Analytics Directorate - Strategic and Program Analysis Section"
+date: "2025-01-01"
+output:
+  html_document:
+    css: "rad-style2.css"
+    includes:
+      in_header: "header_theme_rad.html"
+    toc: true
+    code_folding: hide
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning=FALSE, message = FALSE, fig.height=8, fig.width=10) #knit.ops
+
+##!CTA - Usage Note: Different lines/ YAML settings (the top section of this document) are used for different outputs. Typically HTML is the standard, but if you are planning to print or knit to PDF, you may want different settings.  Add the appropriate YAML header ABOVE, comment in/out the relevant code lines BELOW. 
+
+## -- HTML (default) ------------------
+## --> YAML
+#includes:
+#      in_header: "../theme_rad_2.0/header_theme_rad.html"
+
+
+## --PDF ---------------
+## --> YAML
+# output:
+#   pdf_document:
+#     toc: yes
+#   html_document:
+#     css: "../theme_rad_2.0/rad-style2-html-to-pdf.css"
+#     toc: yes
+#     code_folding: hide
+
+## --> Uncomment (Included for PDF) || Comment (Excluded for HTML)
+
+#knitr::include_graphics("fema-logo-blue.svg")
+
+
+suppressWarnings(lapply(X=c("plotly", "tidyr", "scales", "dplyr", "purrr",  "ggplot2","lubridate", "kableExtra", "forcats"), FUN=library, character.only=TRUE))  #libraries
+
+##------- Theme Rad (default, either version) ----
+source("theme_rad_2.0.R") #themes - change the location as appropriate. That does entail changing file paths above - to the relevnt CSS and header files. 
+theme_set(theme_rad())
+```
+
+# Report Title
+## Subtitle
+### Header
+#### Subheader
+
+<br>
+Here is text to show what a body of text will look like. RAD is awesome! It is the best! We are rad-iculously amazing at solving rad-ical problems with rad-ical solutions! <br>
+Here is what *italics* looks like. <br>
+Here is what **bold** looks like. <br>
+Here is a numbered list: <br>
+
+1. Item 1
+2. Item 2
+3. Item 3
+
+Here is a bulleted list: <br>
+
+* Item A
+* Item B
+* Item C
+
+Let's go RAD!
+
+```{r}
+show_rad_colors()
+```
+
+
+## Report Details
+- ...
+- ...
